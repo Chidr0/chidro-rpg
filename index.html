@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chidro | Mestre de RPG</title>
+    
+    <!-- Fontes -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&family=Space+Grotesk:wght@400;700;900&family=Permanent+Marker&display=swap" rel="stylesheet">
+    
+    <!-- Ícones e Animações -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    
+    <!-- SweetAlert2 (Para o rolar de dados) -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        voidDark: '#080211',
+                        neonPurple: '#a855f7',
+                        neonPink: '#d946ef',
+                        paperWhite: '#f8fafc'
+                    },
+                    fontFamily: {
+                        display: ['Space Grotesk', 'sans-serif'],
+                        body: ['Outfit', 'sans-serif'],
+                        handwriting: ['Permanent Marker', 'cursive'], /* Fonte estilo canetão */
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body { 
+            font-family: 'Outfit', sans-serif; 
+            background-color: #080211; 
+            color: #e2e8f0; 
+            overflow-x: hidden;
+            position: relative;
+        }
+        
+        .hero-bg {
+            background: radial-gradient(circle at 50% 50%, rgba(46, 16, 101, 0.8) 0%, rgba(8, 2, 17, 1) 100%), 
+                        url('https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=2064&auto=format&fit=crop') no-repeat center center;
+            background-size: cover;
+            background-attachment: fixed;
+        }
+
+        .glass-card {
+            background: rgba(45, 20, 75, 0.3);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(168, 85, 247, 0.2);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        /* ESTÉTICA DE ADESIVO (STICKER) */
+        .sticker {
+            position: absolute;
+            border: 6px solid #f8fafc;
+            border-radius: 12px;
+            box-shadow: 2px 4px 15px rgba(0,0,0,0.8), inset 0 0 0 1px rgba(0,0,0,0.1);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 0;
+            user-select: none;
+            pointer-events: auto;
+        }
+        
+        .sticker:hover {
+            transform: scale(1.15) rotate(0deg) !important;
+            z-index: 50;
+            box-shadow: 5px 10px 25px rgba(168, 85, 247, 0.6);
+        }
+
+        /* Efeito Fita Crepe nas Regras */
+        .tape {
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%) rotate(-2deg);
+            width: 100px;
+            height: 25px;
+            background-color: rgba(255, 255, 255, 0.4);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+            backdrop-filter: blur(2px);
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-neonPurple selection:text-white">
+
+    <!-- ADESIVOS ESPALHADOS PELO SITE (Use links de imagens PNG com fundo transparente ou artes se tiver) -->
+    <!-- Adesivo 1: D20 no topo -->
+    <img src="https://i.pinimg.com/736x/fc/95/2f/fc952f0f05dcf54c8f4220d0d7bf3033.jpg" class="sticker hidden lg:block w-40 absolute bottom-10 -left-10 rotate-6" alt="Adesivo">
+    
+    <!-- Adesivo 2: Tentáculos/Cthulhu no meio -->
+    <img src="https://i.pinimg.com/736x/dc/16/5a/dc165a4019f2c9f281ad5e1f1072eb83.jpg" class="sticker hidden lg:block w-56 top-[800px] right-5 rotate-6" alt="Adesivo Mistério">
+    
+    <!-- Adesivo 3: Cartas/Ação (Savage Worlds vibe) -->
+    <img src="https://i.pinimg.com/1200x/25/9c/af/259caf4ae2d60bdb37c0da9aa4db9679.jpg" class="sticker hidden lg:block w-40 top-[1600px] left-12 -rotate-6" alt="Adesivo Cartas">
+
+    <!-- Navbar -->
+    <nav class="fixed w-full z-50 glass-card border-b-0">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center">
+            <h1 class="text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-neonPurple to-neonPink font-display tracking-widest uppercase">
+                CHIDRO
+            </h1>
+            <ul class="hidden md:flex space-x-8 font-semibold text-sm tracking-wide">
+                <li><a href="#sobre" class="hover:text-neonPink transition">O Mestre</a></li>
+                <li><a href="#sistemas" class="hover:text-neonPink transition">Sistemas</a></li>
+                <li><a href="#regras" class="hover:text-neonPink transition">Regras</a></li>
+                <li><a href="#mural" class="hover:text-neonPink transition">Mural</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="hero-bg min-h-screen flex items-center justify-center text-center px-4 relative">
+        <div data-aos="zoom-in" data-aos-duration="1200" class="relative z-10 bg-voidDark/40 p-10 rounded-3xl backdrop-blur-sm border border-white/5">
+            <p class="text-neonPink font-bold tracking-[0.3em] mb-4 uppercase text-sm font-handwriting">Puxe uma cadeira</p>
+            <h1 class="text-5xl md:text-8xl font-black text-white mb-6 font-display leading-tight">
+                Role os <span class="text-transparent bg-clip-text bg-gradient-to-r from-neonPurple to-neonPink">Dados.</span><br>
+                Viva o Absurdo.
+            </h1>
+            <p class="text-lg md:text-xl text-gray-300 max-w-2xl mx-auto mb-10 font-light">
+                Bem-vindo à minha mesa. Aqui, as regras dobram-se à narrativa, a ação é rápida, e o terror espreita nas sombras.
+            </p>
+            <a href="#sobre" class="inline-block bg-white text-voidDark font-black py-3 px-8 rounded-lg border-b-4 border-r-4 border-neonPurple hover:translate-y-1 hover:border-b-0 hover:border-r-0 transition-all uppercase tracking-wide">
+                Entrar na Mente do Mestre
+            </a>
+        </div>
+    </header>
+
+    <!-- Sobre Mim -->
+    <section id="sobre" class="py-24 px-4 max-w-6xl mx-auto relative z-10">
+        <div class="grid md:grid-cols-2 gap-16 items-center">
+            <div data-aos="fade-right" class="relative">
+                <!-- Imagem central com estilo de polaroid -->
+                <div class="bg-white p-4 pb-12 shadow-2xl rounded-sm transform -rotate-2 w-full max-w-md mx-auto">
+                    <img src="https://i.pinimg.com/736x/c4/80/ca/c480ca7c28a80d80c2364beb20a75b72.jpg" alt="Dados" class="w-full h-auto">
+                    <p class="text-black font-handwriting text-center mt-4 text-xl">Esse cara é bom vou jogar RPG com ele :)</p>
+                </div>
+            </div>
+            <div data-aos="fade-left">
+                <h2 class="text-4xl md:text-5xl font-display font-bold mb-6 text-white">E aí, sou o <span class="text-neonPurple border-b-4 border-neonPink pb-1">Chidro</span>.</h2>
+                <p class="mb-5 text-gray-300 text-lg leading-relaxed">
+                    Mestro há 5 anos e meu negócio não é fazer você fazer cálculos de física pra dar um pulo. Meu foco é a história, a risada na mesa e o desespero quando o bicho pega.
+                </p>
+                <p class="mb-8 text-gray-300 text-lg leading-relaxed">
+                    Sou descontraído, converso muito e adoro quando os jogadores criam laços. Mas atenção eu exijo que os jogadores saibam quando é hora da piada e quando é a hora da tensão. O clima do jogo é responsabilidade de todos nós.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sistemas da Casa -->
+    <section id="sistemas" class="py-20 bg-voidDark/80 border-y border-white/10 relative z-10">
+        <div class="max-w-6xl mx-auto px-4">
+            <div class="text-center mb-16">
+            
+                <p class="text-neonPink font-handwriting text-xl">Meus sistemas favoritos</p>
+            </div>
+            
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- Savage Worlds -->
+                <div class="glass-card p-8 rounded-xl text-center group hover:-translate-y-2 transition duration-300" data-aos="fade-up" data-aos-delay="100">
+                    <i class="fa-solid fa-bolt text-5xl text-yellow-400 mb-4 group-hover:scale-110 transition"></i>
+                    <h3 class="text-2xl font-display font-bold text-white mb-3">Savage Worlds</h3>
+                    <p class="text-gray-400 text-sm">Rápido, Furioso e Divertido. Adoro para campanhas pulp, muita ação, explosões e roladas de dados explosivas onde o impossível acontece.</p>
+                </div>
+                
+                <!-- Call of Cthulhu -->
+                <div class="glass-card p-8 rounded-xl text-center group hover:-translate-y-2 transition duration-300" data-aos="fade-up" data-aos-delay="200">
+                    <i class="fa-solid fa-book-skull text-5xl text-green-400 mb-4 group-hover:scale-110 transition"></i>
+                    <h3 class="text-2xl font-display font-bold text-white mb-3">Call of Cthulhu</h3>
+                    <p class="text-gray-400 text-sm">Para quando queremos investigação, mistério e aceitar a nossa insignificância cósmica. Onde a tensão domina e a sanidade derrete.</p>
+                </div>
+
+                <!-- FATE -->
+                <div class="glass-card p-8 rounded-xl text-center group hover:-translate-y-2 transition duration-300" data-aos="fade-up" data-aos-delay="300">
+                    <i class="fa-solid fa-masks-theater text-5xl text-blue-400 mb-4 group-hover:scale-110 transition"></i>
+                    <h3 class="text-2xl font-display font-bold text-white mb-3">FATE</h3>
+                    <p class="text-gray-400 text-sm">A liberdade pura. O sistema existe apenas para empurrar a narrativa para frente. Foque em quem seu personagem é, e não no que ele veste.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Regras Inegociáveis (Estilo Mural de Post-its / Fichas) -->
+    <section id="regras" class="py-24 px-4 max-w-6xl mx-auto relative z-10">
+        <h2 class="text-4xl md:text-5xl font-display font-bold text-center text-white mb-16">Leis Universais</h2>
+        
+        <div class="grid md:grid-cols-2 gap-8">
+            
+            <!-- Regra 1 -->
+            <div class="bg-[#1e1e2f] p-8 rounded-lg relative shadow-xl transform rotate-1 hover:rotate-0 transition border border-white/5" data-aos="zoom-in">
+                <div class="tape"></div>
+                <h3 class="text-xl font-bold text-neonPurple mb-2"><i class="fa-solid fa-shield-halved mr-2"></i> Respeito & Segurança</h3>
+                <p class="text-gray-300">Tolerância zero para racismo, lgbtfobia ou machismo. Respeitamos os gatilhos reais dos jogadores. O RPG é pra ser divertido, não um trauma.</p>
+            </div>
+
+            <!-- Regra 2 -->
+            <div class="bg-[#1e1e2f] p-8 rounded-lg relative shadow-xl transform -rotate-1 hover:rotate-0 transition border border-white/5" data-aos="zoom-in" data-aos-delay="100">
+                <div class="tape"></div>
+                <h3 class="text-xl font-bold text-neonPink mb-2"><i class="fa-solid fa-microphone-slash mr-2"></i> Foco e Presença</h3>
+                <p class="text-gray-300">Jogar online exige atenção. Esteja em um ambiente sem muito barulho, com um microfone decente e, por favor, não fique jogando videogame ou no TikTok no meio da sessão.</p>
+            </div>
+
+            <!-- Regra 3 -->
+            <div class="bg-[#1e1e2f] p-8 rounded-lg relative shadow-xl transform rotate-1 hover:rotate-0 transition border border-white/5" data-aos="zoom-in" data-aos-delay="200">
+                <div class="tape"></div>
+                <h3 class="text-xl font-bold text-blue-400 mb-2"><i class="fa-solid fa-user-ninja mr-2"></i> Protagonismo?! Mané Protagonismo!</h3>
+                <p class="text-gray-300">RPG é cooperativo. A "Síndrome de Protagonista" atrapalha. Crie personagens que queiram estar no grupo e compartilhe os holofotes com os colegas.</p>
+            </div>
+
+            <!-- Regra 4 -->
+            <div class="bg-[#1e1e2f] p-8 rounded-lg relative shadow-xl transform -rotate-1 hover:rotate-0 transition border border-white/5" data-aos="zoom-in" data-aos-delay="300">
+                <div class="tape"></div>
+                <h3 class="text-xl font-bold text-yellow-400 mb-2"><i class="fa-solid fa-gavel mr-2"></i> O Mestre tem a Palavra Final</h3>
+                <p class="text-gray-300">O dado dita a sorte, mas a narrativa guia o jogo. Não pare a sessão para discutir regras do livro por 20 minutos. Eu tomo uma decisão na hora, a gente continua, e discutimos depois.</p>
+            </div>
+
+            <!-- Regra 5 -->
+            <div class="bg-[#1e1e2f] p-8 rounded-lg relative shadow-xl transform rotate-1 hover:rotate-0 transition border border-white/5" data-aos="zoom-in" data-aos-delay="400">
+                <div class="tape"></div>
+                <h3 class="text-xl font-bold text-green-400 mb-2"><i class="fa-solid fa-clock mr-2"></i> O Tempo de Todos</h3>
+                <p class="text-gray-300">Atrasos de 15+ min sem aviso quebram a mesa. Se não puder jogar, avise 24h antes. Todos nós temos vidas ocupadas e separamos esse horário para o jogo.</p>
+            </div>
+
+            <!-- Regra 6 -->
+            <div class="bg-[#1e1e2f] p-8 rounded-lg relative shadow-xl transform -rotate-1 hover:rotate-0 transition border border-white/5" data-aos="zoom-in" data-aos-delay="500">
+                <div class="tape"></div>
+                <h3 class="text-xl font-bold text-red-400 mb-2"><i class="fa-solid fa-brain mr-2"></i> Zero Metagame</h3>
+                <p class="text-gray-300">Separe você do seu personagem. Se você leu o bestiário, parabéns, mas seu personagem fazendeiro não sabe que o Troll tem fraqueza a fogo. Interprete de acordo com o intelecto dele.</p>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Mural de Frases (Prints do Discord) -->
+    <section id="mural" class="py-20 relative z-10 overflow-hidden">
+        <div class="max-w-6xl mx-auto px-4">
+            <h2 class="text-4xl font-display font-bold text-center text-white mb-10">Algumas de minhas campanhas...</h2>
+            
+            <div class="flex flex-wrap justify-center gap-10">
+                
+                <!-- Print 1 -->
+                <div class="bg-paperWhite p-3 rounded shadow-2xl transform rotate-2 hover:rotate-0 transition duration-300 max-w-lg relative border border-gray-300" data-aos="zoom-in">
+                    <!-- Adesivo segurando a folha (Fita Rosa) -->
+                    <div class="tape bg-neonPink/70 w-20 h-8 absolute -top-4 left-1/2 -translate-x-1/2 rotate-3 shadow-md border border-white/20"></div>
+                    
+                    <!-- IMAGEM DO PRINT 1 -->
+                    <!-- Troque o 'src' pelo link da imagem da sua print do discord -->
+                    <img src="https://media.discordapp.net/attachments/1305194525895036978/1307871832057057290/chidrotitle.jpg?ex=69e0338f&is=69dee20f&hm=2a28dc0b1a03be20587ad0ae34ef2411f22e3e56d42ca8461d3dc8bd45cbada3&=&format=webp&width=1503&height=845" alt="Print do Discord" class="w-full h-auto rounded border border-gray-700 shadow-inner">
+                    
+                    <p class="font-handwriting text-black text-center mt-4 text-xl">- Saudades desse aqui...</p>
+                </div>
+
+                <!-- Print 2 -->
+                <div class="bg-paperWhite p-3 rounded shadow-2xl transform -rotate-3 hover:rotate-0 transition duration-300 max-w-lg relative border border-gray-300" data-aos="zoom-in" data-aos-delay="150">
+                    <!-- Adesivo segurando a folha (Fita Roxa) -->
+                    <div class="tape bg-neonPurple/70 w-24 h-8 absolute -top-4 left-1/2 -translate-x-1/2 -rotate-2 shadow-md border border-white/20"></div>
+                    
+                    <!-- IMAGEM DO PRINT 2 -->
+                    <!-- Troque o 'src' pelo link da imagem da sua print do discord -->
+                    <img src="https://media.discordapp.net/attachments/1305194525895036978/1307871443195007016/logochidro2.jpg?ex=69e03333&is=69dee1b3&hm=a818be0837257862a36332e32c96b03292e4851cd6096c786d429fc52dec1980&=&format=webp&width=1321&height=934" alt="Print do Discord" class="w-full h-auto rounded border border-gray-700 shadow-inner">
+                    
+                    <p class="font-handwriting text-black text-center mt-4 text-xl">- Uma das minhas melhores campanhas sem sombra de duvidas.</p>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Call to Action -->
+    <section id="contato" class="py-20 relative z-10 text-center px-4">
+        <div class="max-w-2xl mx-auto glass-card p-10 rounded-3xl border border-neonPurple/30 relative">
+            <!-- Adesivo decorativo no CTA -->
+            <img src="https://i.pinimg.com/736x/5d/6e/eb/5d6eebc81678b397be902ac3983cf41f.jpg" class="sticker hidden md:block w-32 -top-10 -right-10 rotate-12" alt="Adesivo Discord">
+
+            <h2 class="text-3xl md:text-4xl font-display font-bold text-white mb-4">Se você clicou nesse link...</h2>
+            <p class="text-gray-300 mb-8">Provavelmente você achou essa pagina por causa de um anuncio no discord. NUNCA MAIS CLIQUE EM LINKS ALHEIOS eu poderia ser um chines, atras dos seu dados pessoais. Bom mas obrigado pela preferencia agora me chama no discord.</p>
+            
+            <a href="https://discordapp.com/users/891811760145858592" target="_blank" class="inline-flex items-center justify-center gap-3 bg-[#5865F2] hover:bg-[#4752C4] text-white font-bold py-4 px-10 rounded-xl transition transform hover:scale-105 duration-300">
+                <i class="fa-brands fa-discord text-2xl"></i>
+                Adicionar no Discord
+            </a>
+            <p class="text-sm text-gray-400 mt-4 font-handwriting tracking-wider">@ch1dro</p>
+        </div>
+    </section>
+
+    <!-- Botão Flutuante Interativo (Rolar Dado) -->
+    <button onclick="rolarDado()" class="fixed bottom-6 right-6 bg-gradient-to-r from-neonPurple to-neonPink text-white p-4 rounded-full shadow-[0_0_15px_rgba(168,85,247,0.5)] hover:scale-110 hover:rotate-180 transition-all duration-500 z-50 flex items-center justify-center group">
+        <i class="fa-solid fa-dice-d20 text-3xl"></i>
+        <span class="absolute right-16 bg-white text-black text-sm font-bold px-3 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap">Teste sua Sorte</span>
+    </button>
+
+    <!-- Footer -->
+    <footer class="bg-voidDark py-8 border-t border-white/10 text-center relative z-10">
+        <p class="text-gray-500 font-display">&copy; 2024 Chidro somente eu NÃO GOSTO DE RODAPÉÉÉÉÉÉÉÉÉ.</p>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        // Inicia as animações de scroll
+        AOS.init({
+            once: true,
+            offset: 50,
+            duration: 800,
+        });
+
+        // Função do Botão Interativo de Dados usando SweetAlert2
+        function rolarDado() {
+            // Escolhe um número de 1 a 20
+            const resultado = Math.floor(Math.random() * 20) + 1;
+            
+            let titulo = "";
+            let texto = "";
+            let cor = "";
+
+            if (resultado === 20) {
+                titulo = "Acerto Crítico! (20)";
+                texto = "Os deuses da narrativa sorriem para você. A vaga na mesa é quase sua!";
+                cor = "#a855f7"; // Neon Purple
+            } else if (resultado === 1) {
+                titulo = "Falha Crítica... (1)";
+                texto = "O Cthulhu te devorou antes da sessão zero. (Brincadeira, tente de novo!)";
+                cor = "#ef4444"; // Vermelho
+            } else if (resultado >= 10) {
+                titulo = `Sucesso! (${resultado})`;
+                texto = "Uma rolagem sólida. Você sobrevive ao primeiro encontro.";
+                cor = "#3b82f6"; // Azul
+            } else {
+                titulo = `Falhou... (${resultado})`;
+                texto = "As coisas complicaram... Melhor usar um Ponto de FATE na próxima.";
+                cor = "#f59e0b"; // Laranja
+            }
+
+            // Exibe o popup dinâmico
+            Swal.fire({
+                title: titulo,
+                text: texto,
+                iconHtml: '<i class="fa-solid fa-dice-d20"></i>',
+                customClass: {
+                    icon: 'border-0 text-5xl',
+                    popup: 'bg-[#1e1e2f] border border-white/10 text-white rounded-2xl',
+                    title: 'font-display font-bold',
+                    confirmButton: 'bg-neonPurple hover:bg-neonPink px-6 py-2 rounded-lg font-bold'
+                },
+                confirmButtonText: 'Incrível',
+                color: '#fff',
+                background: '#1e1e2f',
+                iconColor: cor
+            });
+        }
+    </script>
+</body>
+</html>
